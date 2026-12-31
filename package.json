@@ -1,0 +1,12 @@
+{
+  "name": "capybara",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test dundun.test.mjs",
+    "build": "node build.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}
