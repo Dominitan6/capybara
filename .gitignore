@@ -1,4 +1,16 @@
+# Web 原型构建与依赖
 node_modules/
 dist/
+web/node_modules/
+web/dist/
+
+# Swift / Xcode 构建产物
+.build/
+.swiftpm/
+*.xcodeproj/xcuserdata/
+*.xcworkspace/xcuserdata/
+DerivedData/
+
+# 系统与日志
 .DS_Store
 *.log

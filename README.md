@@ -2,35 +2,77 @@
 
 一款竖屏逻辑解谜游戏。每行、每列、每种颜色各有一只吨吨。两只吨吨不能挨着，斜着也不行。
 
-## 本地试玩
+本项目采用 **「HTML 原型快速验证 + 纯原生 Swift / SwiftUI iOS 工程」** 的双轨结构，不使用任何跨平台框架：
 
-在项目根目录运行 `python3 -m http.server 3000 --bind 127.0.0.1`，用浏览器打开 [游戏首页](http://127.0.0.1:3000/)。直接运行源码无需安装 npm 依赖。
+- **`web/`**：完整保留原有 HTML 网页版（零改动），用于快速体验、确认玩法和迭代关卡。
+- **`Sources/DundunCore/`**：纯 Swift 核心游戏引擎与题库（零 UI 依赖，可通过 SwiftPM 直接运行单元测试）。
+- **`App/`**：纯原生 SwiftUI iOS 应用层（MVVM + Observation）。
 
-## 玩法与进度
+## 目录结构
 
-- 首页默认使用海边插画和卧室版标题，在右上角「设置」的「首页背景」中可切换为固定卧室或随章节变化的插画。预览第二、三站不会解锁关卡。
-- 点一下标Z，再点一下擦掉Z。从空格开始滑动可连续标Z，从有Z的格子开始滑动可连续擦掉Z。连点两下找到吨吨。键盘聚焦格子后，按空格键标Z或擦掉Z，按回车键寻找吨吨。
-- 1–10 关不限时、不限失误次数，每关 3 次提示。第 1 关先点一下半透明规则弹窗，再练习点一下和滑动标Z。第 2、3 关自动标Z。设置中的自动标Z开关从第 4 关生效。
-- 第 10、13、15、17 关结合实际棋盘演示如何根据行、列和颜色标Z。第 19、20 关演示如何给同时挨着两个虚线框的格子标Z。自动教学不扣提示次数。
-- 普通限时关 40–55 秒，20、30 关为 90 秒。每关一次思路提示。零失误即完美通关，使用提示不影响评价。
-- 每日挑战采用本地日期，31 道 8×8 题循环，每轮调整布局方向和颜色。每日一次，90 秒，即使离开也计时。日历印章可以打开成绩卡。
-- 进度仅存在当前浏览器的 localStorage。清空浏览数据或换设备后，成绩和每日次数不会同步。没有付费、广告、埋点或账号服务。
+```text
+水豚去哪了/
+├── Package.swift                 # Swift Package Manager 配置（DundunCore 核心包）
+├── Sources/
+│   └── DundunCore/               # 纯 Swift 游戏核心引擎
+│       ├── Models/               # 棋盘、坐标/调色板、关卡题面、进度模型
+│       ├── Engine/               # 逻辑求解器、提示文案引擎、单局状态机
+│       └── Support/              # 关卡限制与章节规则
+├── Tests/
+│   └── DundunCoreTests/          # Swift Testing 核心单元测试
+├── App/                          # 原生 iOS SwiftUI 应用层
+│   ├── DundunApp.swift           # @main 应用入口与导航路由
+│   ├── AppState.swift            # 全局 @Observable 状态协调
+│   ├── Features/                 # 按功能划分页面（Home / Travel / Daily / Game / Settings / Result）
+│   ├── Services/                 # 本地持久化、音效、触感反馈
+│   ├── SharedUI/                 # 设计令牌与通用矢量视图
+│   └── Resources/Assets/         # 游戏插画原图（beach/picnic/room/onsen/card10~30/title-sky）
+├── web/                          # 完整保留的 HTML 网页原型（原文件与插画均保留）
+└── docs/
+    └── ARCHITECTURE.md           # 架构说明与「网页定稿 -> Swift 同步」流程
+```
 
-第 10、20、30 关的通关弹窗分别使用 card10.webp、card20.webp 和 card30.webp 横幅。插画按原比例完整显示，标题在图下单独排版。
-
-## 验证
-
-使用 Node.js 20 或更高版本运行 `npm test`。测试独立枚举每题的所有合法答案，并检查逻辑推导、色块连通性、新手规则和提示文案。
-
-题面保存在 `levels.js`。运行 `node generate.mjs` 会覆盖该文件，正常试玩和打包均无需运行生成器。
-
-## 打包离线版
-
-执行以下命令，将脚本、样式和插画打包到一个 HTML 文件。
+## 快速体验网页原型
 
 ```sh
+cd web
+python3 -m http.server 3000 --bind 127.0.0.1
+```
+
+打开 [游戏首页](http://127.0.0.1:3000/) 即可直接试玩，无需安装 npm 依赖。
+
+打包离线单文件版（需要 Node.js 20+）：
+
+```sh
+cd web
 npm ci
 npm run build
 ```
 
-双击生成的 `dist/index.html` 即可离线游玩。
+验证网页版逻辑测试（需要 Node.js 20+）：
+
+```sh
+cd web
+npm test
+```
+
+## 验证原生 Swift 核心引擎
+
+在项目根目录运行：
+
+```sh
+swift test
+```
+
+测试会独立枚举全部 30 个主线关卡与 31 个每日题面的所有合法解，验证区域连通性、唯一解、逻辑推导步骤、提示文案、调色板唯一性以及 `GameSession` 单局状态机。
+
+## 后续在 Xcode 中运行 iOS 应用
+
+当前已搭建好完整的 Swift / SwiftUI 目录与核心代码。安装完整版 Xcode 后：
+
+1. 新建 iOS App 工程（SwiftUI + Swift）。
+2. 添加根目录作为本地 Swift Package 依赖并链接 `DundunCore`。
+3. 将 `App/` 下的 Swift 文件加入 App Target，并将 `App/Resources/Assets/*.webp` 导入 `Assets.xcassets`。
+4. 按需补充 `Canvas` / SVG 矢量角色绘制和音频资源（`.caf` / `.wav`）。
+
+详细设计与同步规范见 [ARCHITECTURE.md](docs/ARCHITECTURE.md)。
